@@ -1,0 +1,6 @@
+{
+  "name": "PrivateTuitions",
+  "description": "Global tutoring and skills training marketplace with multi-currency checkout, verified trainers, 60% referral rewards, and curated ebooks.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
