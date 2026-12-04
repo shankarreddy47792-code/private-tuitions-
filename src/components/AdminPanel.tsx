@@ -1,7 +1,23 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { CheckCircle2, FileText, Send, Trash2, XCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, FileText, Search, Send, Trash2, XCircle } from 'lucide-react';
 import { ADMIN_EMAIL, useApp } from '../context/AppContext.tsx';
 import { CategoryItem, EbookItem } from '../types/marketplace.ts';
+
+interface AdminStudentRow {
+  id: number;
+  name: string;
+  email: string;
+  phone: string | null;
+  country: string | null;
+  city: string | null;
+  ageGroup: string | null;
+  studentCategory: string | null;
+  studentFeePaid: boolean;
+  referralCode: string;
+  walletBalanceInr: number;
+  totalEarnedInr: number;
+  createdAt: string | null;
+}
 
 interface AdminTrainerRow {
   id: number;
@@ -19,6 +35,7 @@ interface AdminTrainerRow {
   idDocumentData: string | null;
   feePaid: boolean;
   approvalStatus: string;
+  createdAt?: string | null;
 }
 
 interface AdminPaymentRow {
@@ -67,6 +84,7 @@ interface OverviewPayload {
     totalReferralCommissionsInr: number;
     totalPayoutsRequestedInr: number;
   };
+  students: AdminStudentRow[];
   trainers: AdminTrainerRow[];
   payments: AdminPaymentRow[];
   payouts: AdminPayoutRow[];
@@ -79,8 +97,14 @@ interface OverviewPayload {
 export const AdminPanel: React.FC = () => {
   const { user, apiFetch, formatPrice } = useApp();
   const [data, setData] = useState<OverviewPayload | null>(null);
-  const [tab, setTab] = useState<'overview' | 'trainers' | 'catalog' | 'finance' | 'chats'>('overview');
+  const [tab, setTab] = useState<'overview' | 'students' | 'trainers' | 'catalog' | 'finance' | 'chats'>('overview');
   const [error, setError] = useState('');
+
+  // Search & filter states for Students and Teachers
+  const [studentQuery, setStudentQuery] = useState('');
+  const [studentFeeFilter, setStudentFeeFilter] = useState<'all' | 'paid' | 'unpaid'>('all');
+  const [trainerQuery, setTrainerQuery] = useState('');
+  const [trainerStatusFilter, setTrainerStatusFilter] = useState<string>('all');
 
   // New Category form
   const [catName, setCatName] = useState('');
@@ -206,6 +230,42 @@ export const AdminPanel: React.FC = () => {
     await loadAdmin();
   };
 
+  const filteredStudents = useMemo(() => {
+    if (!data) return [];
+    const q = studentQuery.trim().toLowerCase();
+    return (data.students || []).filter((s) => {
+      if (studentFeeFilter === 'paid' && !s.studentFeePaid) return false;
+      if (studentFeeFilter === 'unpaid' && s.studentFeePaid) return false;
+      if (!q) return true;
+      return (
+        s.name.toLowerCase().includes(q) ||
+        s.email.toLowerCase().includes(q) ||
+        (s.phone || '').toLowerCase().includes(q) ||
+        (s.city || '').toLowerCase().includes(q) ||
+        (s.country || '').toLowerCase().includes(q) ||
+        (s.studentCategory || '').toLowerCase().includes(q)
+      );
+    });
+  }, [data, studentQuery, studentFeeFilter]);
+
+  const filteredTrainers = useMemo(() => {
+    if (!data) return [];
+    const q = trainerQuery.trim().toLowerCase();
+    return (data.trainers || []).filter((t) => {
+      if (trainerStatusFilter !== 'all' && t.approvalStatus !== trainerStatusFilter) return false;
+      if (!q) return true;
+      return (
+        t.name.toLowerCase().includes(q) ||
+        t.email.toLowerCase().includes(q) ||
+        (t.phone || '').toLowerCase().includes(q) ||
+        (t.city || '').toLowerCase().includes(q) ||
+        (t.country || '').toLowerCase().includes(q) ||
+        t.categorySlug.toLowerCase().includes(q) ||
+        t.qualifications.toLowerCase().includes(q)
+      );
+    });
+  }, [data, trainerQuery, trainerStatusFilter]);
+
   if (error) {
     return (
       <main className="max-w-4xl mx-auto px-4 py-14">
@@ -240,7 +300,11 @@ export const AdminPanel: React.FC = () => {
         <div className="flex flex-wrap gap-2">
           {[
             { id: 'overview', label: 'Overview' },
-            { id: 'trainers', label: `Trainers (${data.stats.pendingTrainers} Pending)` },
+            { id: 'students', label: `Students (${data.students?.length || 0})` },
+            {
+              id: 'trainers',
+              label: `Teachers (${data.trainers.length}${data.stats.pendingTrainers > 0 ? ` · ${data.stats.pendingTrainers} Pending` : ''})`,
+            },
             { id: 'catalog', label: 'Categories & Ebooks' },
             { id: 'finance', label: 'Transactions & Payouts' },
             { id: 'chats', label: `Support Chat (${data.chatThreads.length})` },
@@ -249,7 +313,7 @@ export const AdminPanel: React.FC = () => {
               key={t.id}
               type="button"
               onClick={() => setTab(t.id as typeof tab)}
-              className={`px-3.5 py-2 text-xs font-medium rounded-lg border cursor-pointer ${
+              className={`px-3.5 py-2 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap ${
                 tab === t.id
                   ? 'bg-slate-900 text-white border-slate-900'
                   : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
@@ -264,18 +328,28 @@ export const AdminPanel: React.FC = () => {
       {tab === 'overview' && (
         <div className="mt-8 space-y-8">
           <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
+            <button
+              type="button"
+              onClick={() => setTab('students')}
+              className="bg-white border border-slate-200 hover:border-blue-700 rounded-xl p-5 text-left transition-colors cursor-pointer"
+            >
               <p className="text-xs text-slate-500">Total Students</p>
               <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
                 {data.stats.totalStudents}
               </p>
-            </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <p className="text-[11px] text-blue-700 mt-1">View student list →</p>
+            </button>
+            <button
+              type="button"
+              onClick={() => setTab('trainers')}
+              className="bg-white border border-slate-200 hover:border-blue-700 rounded-xl p-5 text-left transition-colors cursor-pointer"
+            >
               <p className="text-xs text-slate-500">Approved Trainers</p>
               <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
                 {data.stats.approvedTrainers}
               </p>
-            </div>
+              <p className="text-[11px] text-blue-700 mt-1">View all teachers →</p>
+            </button>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs text-slate-500">Gross Revenue</p>
               <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
@@ -315,64 +389,245 @@ export const AdminPanel: React.FC = () => {
         </div>
       )}
 
-      {tab === 'trainers' && (
-        <div className="mt-8 space-y-4">
-          {data.trainers.map((t) => (
-            <div
-              key={t.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
-            >
-              <div>
-                <div className="flex items-center gap-2 text-sm">
-                  <span className="font-semibold text-slate-900">{t.name}</span>
-                  <span className="text-slate-400">·</span>
-                  <span className="text-slate-600">{t.email}</span>
-                  <span className="text-slate-400">·</span>
-                  <span className="capitalize font-medium text-blue-700">
-                    {t.approvalStatus.replace(/_/g, ' ')}
-                  </span>
-                </div>
-                <p className="text-xs text-slate-600 mt-1">
-                  {t.categorySlug} · {t.experienceYears} yrs · ₹{t.hourlyRateInr}/hr ·{' '}
-                  {t.qualifications}
-                </p>
-                <p className="text-xs text-slate-500 mt-1">{t.bio}</p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2 shrink-0">
-                {t.idDocumentName && (
-                  <button
-                    type="button"
-                    onClick={() => setDocPreview(t)}
-                    className="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <FileText className="w-3.5 h-3.5" />
-                    <span>Inspect ID</span>
-                  </button>
-                )}
-                {t.approvalStatus !== 'approved' && (
-                  <button
-                    type="button"
-                    onClick={() => handleTrainerReview(t.id, 'approved')}
-                    className="px-3 py-1.5 bg-emerald-700 text-white text-xs font-medium rounded-lg inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Approve</span>
-                  </button>
-                )}
-                {t.approvalStatus !== 'rejected' && (
-                  <button
-                    type="button"
-                    onClick={() => handleTrainerReview(t.id, 'rejected')}
-                    className="px-3 py-1.5 bg-red-700 text-white text-xs font-medium rounded-lg inline-flex items-center gap-1 cursor-pointer"
-                  >
-                    <XCircle className="w-3.5 h-3.5" />
-                    <span>Reject</span>
-                  </button>
-                )}
-              </div>
+      {tab === 'students' && (
+        <div className="mt-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'all', label: `All Students (${data.students?.length || 0})` },
+                {
+                  id: 'paid',
+                  label: `Fee Paid (${(data.students || []).filter((s) => s.studentFeePaid).length})`,
+                },
+                {
+                  id: 'unpaid',
+                  label: `Fee Pending (${(data.students || []).filter((s) => !s.studentFeePaid).length})`,
+                },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setStudentFeeFilter(f.id as 'all' | 'paid' | 'unpaid')}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer ${
+                    studentFeeFilter === f.id
+                      ? 'bg-blue-700 text-white border-blue-700'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
             </div>
-          ))}
+
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={studentQuery}
+                onChange={(e) => setStudentQuery(e.target.value)}
+                placeholder="Search student name, email, city..."
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+              />
+            </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+              <h2 className="text-base font-semibold text-slate-900">Registered Students</h2>
+              <span className="text-xs text-slate-500 font-mono tabular-nums">
+                Showing {filteredStudents.length}
+              </span>
+            </div>
+            {filteredStudents.length === 0 ? (
+              <p className="p-8 text-sm text-slate-500 text-center">
+                No registered students match your filter.
+              </p>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-slate-50 border-b border-slate-200 text-slate-500">
+                    <tr>
+                      <th className="px-5 py-3 font-medium">Student</th>
+                      <th className="px-5 py-3 font-medium">Contact &amp; Location</th>
+                      <th className="px-5 py-3 font-medium">Course &amp; Age</th>
+                      <th className="px-5 py-3 font-medium">Advance Fee</th>
+                      <th className="px-5 py-3 font-medium">Referral Code</th>
+                      <th className="px-5 py-3 font-medium text-right">Registered</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filteredStudents.map((s) => (
+                      <tr key={s.id} className="hover:bg-slate-50/70">
+                        <td className="px-5 py-3.5">
+                          <p className="font-semibold text-slate-900">{s.name}</p>
+                          <p className="text-slate-500">{s.email}</p>
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-600">
+                          <p>{s.phone || '—'}</p>
+                          <p className="text-slate-500">
+                            {[s.city, s.country].filter(Boolean).join(', ') || 'Not specified'}
+                          </p>
+                        </td>
+                        <td className="px-5 py-3.5 text-slate-700">
+                          <p className="capitalize font-medium">
+                            {s.studentCategory ? s.studentCategory.replace(/-/g, ' ') : 'Not selected'}
+                          </p>
+                          <p className="text-slate-500">{s.ageGroup ? `Age ${s.ageGroup}` : '—'}</p>
+                        </td>
+                        <td className="px-5 py-3.5">
+                          <span
+                            className={`font-medium ${
+                              s.studentFeePaid ? 'text-emerald-700' : 'text-amber-700'
+                            }`}
+                          >
+                            {s.studentFeePaid ? 'Paid (₹5,000)' : 'Pending'}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 font-mono text-slate-700">{s.referralCode}</td>
+                        <td className="px-5 py-3.5 text-right font-mono text-slate-500 tabular-nums">
+                          {s.createdAt ? new Date(s.createdAt).toLocaleDateString() : '—'}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === 'trainers' && (
+        <div className="mt-8 space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2">
+              {[
+                { id: 'all', label: `All Teachers (${data.trainers.length})` },
+                {
+                  id: 'pending_approval',
+                  label: `Pending Verification (${data.trainers.filter((t) => t.approvalStatus === 'pending_approval').length})`,
+                },
+                {
+                  id: 'approved',
+                  label: `Approved (${data.trainers.filter((t) => t.approvalStatus === 'approved').length})`,
+                },
+                {
+                  id: 'pending_payment',
+                  label: `Fee Pending (${data.trainers.filter((t) => t.approvalStatus === 'pending_payment').length})`,
+                },
+                {
+                  id: 'rejected',
+                  label: `Rejected (${data.trainers.filter((t) => t.approvalStatus === 'rejected').length})`,
+                },
+              ].map((f) => (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setTrainerStatusFilter(f.id)}
+                  className={`px-3 py-1.5 text-xs font-medium rounded-lg border cursor-pointer ${
+                    trainerStatusFilter === f.id
+                      ? 'bg-blue-700 text-white border-blue-700'
+                      : 'bg-white text-slate-700 border-slate-200 hover:border-slate-300'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="relative w-full sm:w-72">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <input
+                type="search"
+                value={trainerQuery}
+                onChange={(e) => setTrainerQuery(e.target.value)}
+                placeholder="Search teacher, category, city..."
+                className="w-full pl-9 pr-3 py-2 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-700"
+              />
+            </div>
+          </div>
+
+          {filteredTrainers.length === 0 ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-500">
+              No teachers or trainers match your filter.
+            </div>
+          ) : (
+            <div className="space-y-4">
+              {filteredTrainers.map((t) => (
+                <div
+                  key={t.id}
+                  className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4"
+                >
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2 text-sm">
+                      <span className="font-semibold text-slate-900">{t.name}</span>
+                      <span className="text-slate-400">·</span>
+                      <span className="text-slate-600">{t.email}</span>
+                      {t.phone && (
+                        <>
+                          <span className="text-slate-400">·</span>
+                          <span className="text-slate-600">{t.phone}</span>
+                        </>
+                      )}
+                      <span className="text-slate-400">·</span>
+                      <span
+                        className={`capitalize font-medium ${
+                          t.approvalStatus === 'approved'
+                            ? 'text-emerald-700'
+                            : t.approvalStatus === 'rejected'
+                            ? 'text-red-700'
+                            : 'text-blue-700'
+                        }`}
+                      >
+                        {t.approvalStatus.replace(/_/g, ' ')}
+                      </span>
+                    </div>
+                    <p className="text-xs text-slate-600 mt-1">
+                      <span className="capitalize font-medium">{t.categorySlug.replace(/-/g, ' ')}</span> ·{' '}
+                      {t.experienceYears} yrs · ₹{t.hourlyRateInr}/hr ·{' '}
+                      {[t.city, t.country].filter(Boolean).join(', ') || 'Online'} ·{' '}
+                      {t.feePaid ? 'Joining Fee Paid (₹4,000)' : 'Joining Fee Unpaid'}
+                    </p>
+                    <p className="text-xs font-medium text-slate-700 mt-1">{t.qualifications}</p>
+                    <p className="text-xs text-slate-500 mt-1">{t.bio}</p>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {t.idDocumentName && (
+                      <button
+                        type="button"
+                        onClick={() => setDocPreview(t)}
+                        className="px-3 py-1.5 text-xs font-medium border border-slate-300 rounded-lg inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <FileText className="w-3.5 h-3.5" />
+                        <span>Inspect ID</span>
+                      </button>
+                    )}
+                    {t.approvalStatus !== 'approved' && (
+                      <button
+                        type="button"
+                        onClick={() => handleTrainerReview(t.id, 'approved')}
+                        className="px-3 py-1.5 bg-emerald-700 text-white text-xs font-medium rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        <span>Approve</span>
+                      </button>
+                    )}
+                    {t.approvalStatus !== 'rejected' && (
+                      <button
+                        type="button"
+                        onClick={() => handleTrainerReview(t.id, 'rejected')}
+                        className="px-3 py-1.5 bg-red-700 text-white text-xs font-medium rounded-lg inline-flex items-center gap-1 cursor-pointer"
+                      >
+                        <XCircle className="w-3.5 h-3.5" />
+                        <span>Reject</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 

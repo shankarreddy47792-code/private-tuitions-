@@ -1551,7 +1551,25 @@ async function startServer() {
       const allThreads = await db.select().from(chatThreads).orderBy(desc(chatThreads.updatedAt));
       const allMessages = await db.select().from(chatMessages).orderBy(chatMessages.id);
 
-      const totalStudents = allUsers.filter((u) => u.role === 'student').length;
+      const registeredStudents = allUsers
+        .filter((u) => u.role === 'student')
+        .map((u) => ({
+          id: u.id,
+          name: u.name,
+          email: u.email,
+          phone: u.phone,
+          country: u.country,
+          city: u.city,
+          ageGroup: u.ageGroup,
+          studentCategory: u.studentCategory,
+          studentFeePaid: u.studentFeePaid,
+          referralCode: u.referralCode,
+          walletBalanceInr: u.walletBalanceInr,
+          totalEarnedInr: u.totalEarnedInr,
+          createdAt: u.createdAt,
+        }));
+
+      const totalStudents = registeredStudents.length;
       const approvedTrainers = allTrainers.filter((t) => t.approvalStatus === 'approved').length;
       const pendingTrainers = allTrainers.filter((t) => t.approvalStatus === 'pending_approval').length;
       const succeededPayments = allPayments.filter((p) => p.status === 'succeeded');
@@ -1571,6 +1589,7 @@ async function startServer() {
           totalReferralCommissionsInr,
           totalPayoutsRequestedInr,
         },
+        students: registeredStudents,
         trainers: allTrainers,
         payments: allPayments,
         payouts: allPayouts,
