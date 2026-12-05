@@ -287,7 +287,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Student / Trainee ({studentFee.local})
+            Student / Trainee
           </button>
           <button
             type="button"
@@ -301,7 +301,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Teacher / Trainer ({trainerFee.local})
+            Teacher / Trainer
           </button>
         </div>
       </div>
@@ -577,7 +577,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({
                 >
                   {submitting
                     ? 'Saving Registration...'
-                    : `Continue to Advance Payment (${studentFee.local} · ${studentFee.inr})`}
+                    : `Continue to Advance Payment · ${studentFee.inr}`}
                 </button>
               </form>
             ) : (
@@ -817,7 +817,7 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({
                 >
                   {submitting
                     ? 'Submitting Application...'
-                    : `Continue to Joining Fee (${trainerFee.local} · ${trainerFee.inr})`}
+                    : `Continue to Joining Fee · ${trainerFee.inr}`}
                 </button>
               </form>
             )}
@@ -835,12 +835,6 @@ export const RegistrationFlow: React.FC<RegistrationFlowProps> = ({
                   </span>
                   <span className="font-mono font-semibold text-slate-900 tabular-nums">
                     {roleTab === 'student' ? studentFee.local : trainerFee.local}
-                  </span>
-                </div>
-                <div className="flex justify-between text-xs text-slate-500">
-                  <span>Base Rate</span>
-                  <span className="font-mono tabular-nums">
-                    {roleTab === 'student' ? studentFee.inr : trainerFee.inr} INR
                   </span>
                 </div>
               </div>

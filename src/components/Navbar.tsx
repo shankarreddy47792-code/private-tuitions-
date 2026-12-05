@@ -1,5 +1,5 @@
 import React from 'react';
-import { Globe, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { ADMIN_EMAIL, useApp } from '../context/AppContext.tsx';
 import { AppView } from '../types/marketplace.ts';
 
@@ -10,7 +10,7 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenAuth }) => {
-  const { user, currency, setCurrency, ratesData } = useApp();
+  const { user } = useApp();
   const [mobileOpen, setMobileOpen] = React.useState(false);
 
   const isAdmin = user?.email.toLowerCase() === ADMIN_EMAIL;
@@ -109,35 +109,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentView, onNavigate, onOpenA
           </button>
         </div>
       </header>
-
-      {/* Global Currency Switcher Utility Strip */}
-      <div className="bg-slate-50 border-t border-slate-200/80">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-10 flex items-center justify-between gap-4 text-xs text-slate-600">
-          <div className="flex items-center gap-2 truncate">
-            <span>Base pricing in ₹ INR</span>
-            <span aria-hidden="true">·</span>
-            <span className="hidden sm:inline">Live multi-currency conversion across 17 training categories</span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            <Globe className="w-3.5 h-3.5 text-slate-500" aria-hidden="true" />
-            <label htmlFor="global-currency-select" className="sr-only">
-              Select display currency
-            </label>
-            <select
-              id="global-currency-select"
-              value={currency}
-              onChange={(e) => setCurrency(e.target.value)}
-              className="bg-white border border-slate-300 rounded-md px-2 py-1 text-xs font-medium text-slate-900 font-mono cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-700"
-            >
-              {ratesData.currencies.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.code} ({c.symbol.trim()}) — {c.name}
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (

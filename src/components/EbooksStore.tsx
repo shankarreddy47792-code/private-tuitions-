@@ -214,7 +214,6 @@ export const EbooksStore: React.FC<EbooksStoreProps> = ({ onOpenAuth }) => {
                     <p className="font-mono text-base font-semibold text-slate-900 tabular-nums">
                       {price.local}
                     </p>
-                    <p className="font-mono text-[11px] text-slate-400 tabular-nums">{price.inr}</p>
                   </div>
 
                   {owned ? (

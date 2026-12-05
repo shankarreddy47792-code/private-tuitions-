@@ -100,30 +100,31 @@ export const HomeMarketplace: React.FC<HomeMarketplaceProps> = ({
               <p className="text-xs font-medium text-blue-700 tracking-wide">
                 Global 1-on-1 Tutoring &amp; Practical Skills Marketplace
               </p>
-              <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-slate-900 mt-3 leading-[1.12]">
-                Learn directly from verified masters across 17 disciplines.
+              <h1 className="font-display text-[clamp(1.6rem,2.35vw,2.2rem)] font-semibold tracking-tight text-slate-900 mt-3 leading-[1.16] max-w-xl">
+                Learn directly from verified <br className="hidden sm:inline" />
+                masters across 17 disciplines.
               </h1>
               <p className="mt-4 text-base text-slate-600 leading-relaxed max-w-xl">
                 From AI engineering and academics to Brazilian Jiu-Jitsu, precision welding, Thai
-                massage, and culinary craft. Transparent ₹ INR base pricing converted live into your
-                local currency.
+                massage, and culinary craft. Transparent ₹ INR pricing across all categories.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-7 w-[80%] mx-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => onNavigate('register', { role: 'student' })}
-                  className="px-5 py-3 bg-blue-700 hover:bg-blue-800 text-white text-sm font-medium rounded-lg transition-colors inline-flex items-center gap-2 whitespace-nowrap cursor-pointer"
+                  className="w-full h-12 px-4 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shadow-xs"
                 >
-                  <span>Register as Student ({studentFee.local})</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <span>Register as Student</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
                 <button
                   type="button"
                   onClick={() => onNavigate('register', { role: 'trainer' })}
-                  className="px-5 py-3 bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 text-sm font-medium rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                  className="w-full h-12 px-4 bg-orange-600 hover:bg-orange-700 text-white text-sm font-semibold rounded-lg transition-colors inline-flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer shadow-xs"
                 >
-                  Apply as Trainer ({trainerFee.local})
+                  <span>Register as Teacher</span>
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </div>
@@ -205,7 +206,7 @@ export const HomeMarketplace: React.FC<HomeMarketplaceProps> = ({
               Verified Trainers &amp; Mentors
             </h2>
             <p className="text-sm text-slate-600 mt-1">
-              Filter across all 17 categories. Hourly rates update dynamically in {studentFee.code}.
+              Filter across all 17 categories.
             </p>
           </div>
           <div className="relative w-full md:w-80">
@@ -330,9 +331,6 @@ export const HomeMarketplace: React.FC<HomeMarketplaceProps> = ({
                         <p className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
                           {rate.local}/hr
                         </p>
-                        <p className="font-mono text-[11px] text-slate-400 tabular-nums">
-                          {rate.inr}
-                        </p>
                       </div>
                     </div>
 
@@ -408,8 +406,8 @@ export const HomeMarketplace: React.FC<HomeMarketplaceProps> = ({
               <p className="text-sm text-slate-600 mt-2 leading-relaxed">
                 Share your personal referral link. Whenever a referred student completes their{' '}
                 {studentFee.local} advance or a trainer pays their {trainerFee.local} joining fee,{' '}
-                <strong className="text-slate-900">60%</strong> ({referralStudentCommission.local}{' '}
-                per student) is credited directly to your Referral Wallet.
+                <strong className="text-slate-900">60%</strong> — {referralStudentCommission.local}{' '}
+                per student — is credited directly to your Referral Wallet.
               </p>
 
               <div className="mt-5 grid grid-cols-2 gap-4 pt-4 border-t border-slate-100">

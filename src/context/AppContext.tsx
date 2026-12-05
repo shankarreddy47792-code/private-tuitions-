@@ -39,25 +39,6 @@ const DEFAULT_RATES: RatesPayload = {
   },
 };
 
-function detectDefaultCurrency(): string {
-  try {
-    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
-    if (tz.includes('Kolkata') || tz.includes('Calcutta')) return 'INR';
-    if (tz.includes('London')) return 'GBP';
-    if (tz.includes('Dubai')) return 'AED';
-    if (tz.includes('Singapore')) return 'SGD';
-    if (tz.includes('Tokyo')) return 'JPY';
-    if (tz.includes('Bangkok')) return 'THB';
-    if (tz.includes('Sydney') || tz.includes('Melbourne')) return 'AUD';
-    if (tz.includes('Toronto') || tz.includes('Vancouver')) return 'CAD';
-    if (tz.startsWith('Europe/')) return 'EUR';
-    if (tz.startsWith('America/')) return 'USD';
-  } catch {
-    // ignore timezone detection error
-  }
-  return 'INR';
-}
-
 interface AppContextValue {
   token: string | null;
   user: UserProfile | null;
@@ -94,7 +75,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [ownedEbookIds, setOwnedEbookIds] = useState<number[]>([]);
   const [recentEmails, setRecentEmails] = useState<EmailLogItem[]>([]);
   const [authLoading, setAuthLoading] = useState<boolean>(true);
-  const [currency, setCurrency] = useState<string>(detectDefaultCurrency);
+  const [currency, setCurrency] = useState<string>('INR');
   const [ratesData, setRatesData] = useState<RatesPayload>(DEFAULT_RATES);
   const [capturedReferralCode, setCapturedReferralCode] = useState<string>(() => {
     try {

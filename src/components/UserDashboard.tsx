@@ -295,7 +295,6 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <p className="font-mono text-2xl font-semibold text-slate-900 mt-1 tabular-nums">
                 {walletPrice.local}
               </p>
-              <p className="font-mono text-xs text-slate-400 tabular-nums">{walletPrice.inr} INR</p>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-xl p-5">
@@ -306,7 +305,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 {user.role === 'trainer' ? trainerEarnings.local : library.length}
               </p>
               <p className="text-xs text-slate-400 mt-0.5">
-                {user.role === 'trainer' ? `${trainerEarnings.inr} INR` : 'Watermarked PDFs ready'}
+                {user.role === 'trainer' ? 'Session earnings' : 'Watermarked PDFs ready'}
               </p>
             </div>
           </div>
@@ -339,7 +338,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                         <td className="px-6 py-3 capitalize">{p.purpose.replace(/_/g, ' ')}</td>
                         <td className="px-6 py-3 uppercase">{p.gateway}</td>
                         <td className="px-6 py-3 text-right font-mono tabular-nums">
-                          {p.convertedAmount} (₹{p.amountInr})
+                          ₹{p.amountInr}
                         </td>
                         <td className="px-6 py-3 capitalize font-medium text-slate-800">{p.status}</td>
                       </tr>
@@ -530,8 +529,8 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   Share Your Unique Referral Link
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
-                  Earn ₹3,000 for every student advance (₹5,000) and ₹2,400 for every trainer
-                  joining fee (₹4,000) completed through your link.
+                  Earn ₹3,000 for every ₹5,000 student advance and ₹2,400 for every ₹4,000 trainer
+                  joining fee completed through your link.
                 </p>
               </div>
               <div className="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-lg p-2">
@@ -555,14 +554,12 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                 <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
                   {walletPrice.local}
                 </p>
-                <p className="font-mono text-xs text-slate-400 tabular-nums">{walletPrice.inr} INR</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Lifetime Referral Earnings</p>
                 <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
                   {earnedPrice.local}
                 </p>
-                <p className="font-mono text-xs text-slate-400 tabular-nums">{earnedPrice.inr} INR</p>
               </div>
               <div>
                 <p className="text-xs text-slate-500">Completed Referrals</p>
@@ -657,22 +654,19 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
                   </p>
                 ) : (
                   <>
-                    {commissions.map((c) => {
-                      const amt = formatPrice(c.commissionInr);
-                      return (
-                        <div key={`c-${c.id}`} className="px-6 py-3.5 flex justify-between text-xs">
-                          <div>
-                            <p className="font-semibold text-slate-900">
-                              60% Commission · {c.referredName} ({c.referredRole})
-                            </p>
-                            <p className="text-slate-500">On ₹{c.baseFeeInr} registration fee</p>
-                          </div>
-                          <span className="font-mono font-semibold text-emerald-700 tabular-nums">
-                            +{amt.local} (₹{c.commissionInr})
-                          </span>
+                    {commissions.map((c) => (
+                      <div key={`c-${c.id}`} className="px-6 py-3.5 flex justify-between text-xs">
+                        <div>
+                          <p className="font-semibold text-slate-900">
+                            60% Commission · {c.referredName} ({c.referredRole})
+                          </p>
+                          <p className="text-slate-500">On ₹{c.baseFeeInr} registration fee</p>
                         </div>
-                      );
-                    })}
+                        <span className="font-mono font-semibold text-emerald-700 tabular-nums">
+                          +₹{c.commissionInr}
+                        </span>
+                      </div>
+                    ))}
                     {payouts.map((p) => (
                       <div key={`p-${p.id}`} className="px-6 py-3.5 flex justify-between text-xs">
                         <div>

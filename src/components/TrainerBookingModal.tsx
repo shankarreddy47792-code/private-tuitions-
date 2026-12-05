@@ -115,12 +115,12 @@ export const TrainerBookingModal: React.FC<TrainerBookingModalProps> = ({
               Schedule with {trainer.name}
             </h3>
             <p className="text-sm text-slate-600 mt-1">
-              {trainer.qualifications} · {hourly.local}/hr ({hourly.inr})
+              {trainer.qualifications} · {hourly.local}/hr
             </p>
 
             {(!user || (!user.studentFeePaid && user.role !== 'admin')) && (
               <div className="mt-4 p-3.5 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900">
-                Active student registration (₹5,000 advance fee) is required to confirm trainer
+                Active student registration with ₹5,000 advance fee is required to confirm trainer
                 bookings.{' '}
                 <button
                   type="button"
@@ -206,7 +206,7 @@ export const TrainerBookingModal: React.FC<TrainerBookingModalProps> = ({
               <div className="p-3.5 bg-slate-50 border border-slate-200 rounded-lg flex items-center justify-between text-sm">
                 <span className="text-slate-600">Session Total ({hours}h)</span>
                 <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                  {price.local} <span className="text-xs text-slate-500 font-normal">({price.inr})</span>
+                  {price.local}
                 </span>
               </div>
 

@@ -133,14 +133,10 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <span className="font-medium text-slate-900 uppercase">{receipt.gateway}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-500">Converted Total</span>
+                <span className="text-slate-500">Amount Paid</span>
                 <span className="font-mono font-semibold text-slate-900 tabular-nums">
-                  {receipt.convertedAmount} ({receipt.currency})
+                  ₹{receipt.amountInr} INR
                 </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-slate-500">Base INR Value</span>
-                <span className="font-mono text-slate-700 tabular-nums">₹{receipt.amountInr} INR</span>
               </div>
               {referralAwarded > 0 && (
                 <div className="pt-2 border-t border-slate-200 flex justify-between text-emerald-700 font-medium">
@@ -169,10 +165,6 @@ export const CheckoutModal: React.FC<CheckoutModalProps> = ({
                 <span className="font-mono text-2xl font-semibold text-slate-900 tabular-nums">
                   {price.local}
                 </span>
-              </div>
-              <div className="mt-1 flex items-center justify-between text-xs text-slate-500">
-                <span>Converted at live INR rate</span>
-                <span className="font-mono tabular-nums">Base: {price.inr} INR</span>
               </div>
             </div>
 

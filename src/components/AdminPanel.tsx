@@ -355,7 +355,6 @@ export const AdminPanel: React.FC = () => {
               <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
                 {revenue.local}
               </p>
-              <p className="font-mono text-[11px] text-slate-400">{revenue.inr}</p>
             </div>
             <div className="bg-white border border-slate-200 rounded-xl p-5">
               <p className="text-xs text-slate-500">60% Referral Credits</p>
@@ -480,7 +479,7 @@ export const AdminPanel: React.FC = () => {
                               s.studentFeePaid ? 'text-emerald-700' : 'text-amber-700'
                             }`}
                           >
-                            {s.studentFeePaid ? 'Paid (₹5,000)' : 'Pending'}
+                            {s.studentFeePaid ? 'Paid · ₹5,000' : 'Pending'}
                           </span>
                         </td>
                         <td className="px-5 py-3.5 font-mono text-slate-700">{s.referralCode}</td>
@@ -586,7 +585,7 @@ export const AdminPanel: React.FC = () => {
                       <span className="capitalize font-medium">{t.categorySlug.replace(/-/g, ' ')}</span> ·{' '}
                       {t.experienceYears} yrs · ₹{t.hourlyRateInr}/hr ·{' '}
                       {[t.city, t.country].filter(Boolean).join(', ') || 'Online'} ·{' '}
-                      {t.feePaid ? 'Joining Fee Paid (₹4,000)' : 'Joining Fee Unpaid'}
+                      {t.feePaid ? 'Joining Fee Paid · ₹4,000' : 'Joining Fee Unpaid'}
                     </p>
                     <p className="text-xs font-medium text-slate-700 mt-1">{t.qualifications}</p>
                     <p className="text-xs text-slate-500 mt-1">{t.bio}</p>
@@ -798,7 +797,7 @@ export const AdminPanel: React.FC = () => {
                       </td>
                       <td className="px-5 py-3 capitalize">{p.purpose.replace(/_/g, ' ')}</td>
                       <td className="px-5 py-3 text-right font-mono tabular-nums">
-                        {p.convertedAmount} (₹{p.amountInr})
+                        ₹{p.amountInr}
                       </td>
                       <td className="px-5 py-3 capitalize font-medium">{p.status}</td>
                       <td className="px-5 py-3 text-right">

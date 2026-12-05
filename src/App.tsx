@@ -88,7 +88,7 @@ const AppShell: React.FC = () => {
           <div>
             <p className="font-display text-base font-semibold text-slate-900">PrivateTuitions</p>
             <p className="mt-1">
-              Global Tutoring &amp; Practical Skills Marketplace · Multi-currency INR Pricing
+              Global Tutoring &amp; Practical Skills Marketplace
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-5">
