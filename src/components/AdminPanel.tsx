@@ -74,6 +74,22 @@ interface AdminChatThread {
   }>;
 }
 
+interface AdminPageViewRow {
+  id: number;
+  pageKey: string;
+  viewCount: number;
+  lastViewedAt: string | null;
+}
+
+const PAGE_LABELS: Record<string, string> = {
+  home: 'Marketplace Home',
+  register: 'Student & Teacher Registration',
+  ebooks: 'Ebooks Store',
+  referrals: 'Refer & Earn 60%',
+  dashboard: 'User Dashboard',
+  admin: 'Admin Console',
+};
+
 interface OverviewPayload {
   stats: {
     totalStudents: number;
@@ -83,7 +99,9 @@ interface OverviewPayload {
     ebookSalesCount: number;
     totalReferralCommissionsInr: number;
     totalPayoutsRequestedInr: number;
+    totalPageViews: number;
   };
+  pageViews: AdminPageViewRow[];
   students: AdminStudentRow[];
   trainers: AdminTrainerRow[];
   payments: AdminPaymentRow[];
@@ -327,7 +345,14 @@ export const AdminPanel: React.FC = () => {
 
       {tab === 'overview' && (
         <div className="mt-8 space-y-8">
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <p className="text-xs text-slate-500">Page Views</p>
+              <p className="font-mono text-2xl font-semibold text-slate-900 tabular-nums mt-1">
+                {(data.stats.totalPageViews || 0).toLocaleString()}
+              </p>
+              <p className="text-[11px] text-slate-500 mt-1">Across all pages</p>
+            </div>
             <button
               type="button"
               onClick={() => setTab('students')}
@@ -370,19 +395,53 @@ export const AdminPanel: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-200">
-              <h2 className="text-base font-semibold text-slate-900">Transactional Email Outbox</h2>
-            </div>
-            <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
-              {data.emailLogs.map((em) => (
-                <div key={em.id} className="px-6 py-3 text-xs">
-                  <p className="font-semibold text-slate-900">
-                    {em.subject} <span className="font-normal text-slate-500">→ {em.recipientEmail}</span>
-                  </p>
-                  <p className="text-slate-600 mt-0.5">{em.bodySummary}</p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <h2 className="text-base font-semibold text-slate-900">Page Views Breakdown</h2>
+                <span className="font-mono text-xs text-slate-500 tabular-nums">
+                  {(data.stats.totalPageViews || 0).toLocaleString()} total
+                </span>
+              </div>
+              {(!data.pageViews || data.pageViews.length === 0) ? (
+                <p className="p-6 text-xs text-slate-500">No page views recorded yet.</p>
+              ) : (
+                <div className="divide-y divide-slate-100">
+                  {data.pageViews.map((pv) => (
+                    <div key={pv.id} className="px-6 py-3 flex items-center justify-between gap-4 text-xs">
+                      <div>
+                        <p className="font-semibold text-slate-900">
+                          {PAGE_LABELS[pv.pageKey] || pv.pageKey}
+                        </p>
+                        <p className="text-slate-400">
+                          {pv.lastViewedAt
+                            ? `Last viewed ${new Date(pv.lastViewedAt).toLocaleString()}`
+                            : 'Tracked live'}
+                        </p>
+                      </div>
+                      <span className="font-mono text-sm font-semibold text-slate-900 tabular-nums">
+                        {pv.viewCount.toLocaleString()}
+                      </span>
+                    </div>
+                  ))}
                 </div>
-              ))}
+              )}
+            </div>
+
+            <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl overflow-hidden">
+              <div className="px-6 py-4 border-b border-slate-200">
+                <h2 className="text-base font-semibold text-slate-900">Transactional Email Outbox</h2>
+              </div>
+              <div className="divide-y divide-slate-100 max-h-80 overflow-y-auto">
+                {data.emailLogs.map((em) => (
+                  <div key={em.id} className="px-6 py-3 text-xs">
+                    <p className="font-semibold text-slate-900">
+                      {em.subject} <span className="font-normal text-slate-500">→ {em.recipientEmail}</span>
+                    </p>
+                    <p className="text-slate-600 mt-0.5">{em.bodySummary}</p>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>

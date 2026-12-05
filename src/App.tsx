@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  */
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { AdminPanel } from './components/AdminPanel.tsx';
 import { AuthModal } from './components/AuthModal.tsx';
 import { EbooksStore } from './components/EbooksStore.tsx';
@@ -21,6 +21,14 @@ const AppShell: React.FC = () => {
   const [registerCategory, setRegisterCategory] = useState<string | undefined>(undefined);
   const [authOpen, setAuthOpen] = useState(false);
   const [bookingTrainer, setBookingTrainer] = useState<MarketplaceTrainer | null>(null);
+
+  useEffect(() => {
+    fetch('/api/analytics/view', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pageKey: view }),
+    }).catch(() => undefined);
+  }, [view]);
 
   const handleNavigate = (
     nextView: AppView,

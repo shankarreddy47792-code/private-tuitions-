@@ -13,6 +13,7 @@ import {
   chatThreads,
   ebooks,
   emailLogs,
+  pageViews,
   payments,
   payoutRequests,
   referralCommissions,
@@ -246,6 +247,29 @@ async function startServer() {
     } catch (err) {
       console.error('Rates fetch error:', err);
       res.status(500).json({ error: 'Unable to load exchange rates.' });
+    }
+  });
+
+  // Page view analytics tracking
+  const TRACKED_PAGE_KEYS = new Set(['home', 'register', 'ebooks', 'referrals', 'dashboard', 'admin']);
+  app.post('/api/analytics/view', async (req: Request, res: Response) => {
+    try {
+      const rawKey = typeof req.body?.pageKey === 'string' ? req.body.pageKey.trim().toLowerCase() : 'home';
+      const pageKey = TRACKED_PAGE_KEYS.has(rawKey) ? rawKey : 'home';
+      await db
+        .insert(pageViews)
+        .values({ pageKey, viewCount: 1, lastViewedAt: new Date() })
+        .onConflictDoUpdate({
+          target: pageViews.pageKey,
+          set: {
+            viewCount: sql`${pageViews.viewCount} + 1`,
+            lastViewedAt: new Date(),
+          },
+        });
+      res.json({ ok: true });
+    } catch (err) {
+      console.error('Page view track error:', err);
+      res.status(500).json({ error: 'Unable to record page view.' });
     }
   });
 
@@ -1550,6 +1574,7 @@ async function startServer() {
       const allCommissions = await db.select().from(referralCommissions);
       const allThreads = await db.select().from(chatThreads).orderBy(desc(chatThreads.updatedAt));
       const allMessages = await db.select().from(chatMessages).orderBy(chatMessages.id);
+      const allPageViews = await db.select().from(pageViews).orderBy(desc(pageViews.viewCount));
 
       const registeredStudents = allUsers
         .filter((u) => u.role === 'student')
@@ -1577,6 +1602,7 @@ async function startServer() {
       const ebookSalesCount = succeededPayments.filter((p) => p.purpose === 'ebook_purchase').length;
       const totalReferralCommissionsInr = allCommissions.reduce((acc, c) => acc + c.commissionInr, 0);
       const totalPayoutsRequestedInr = allPayouts.reduce((acc, p) => acc + p.amountInr, 0);
+      const totalPageViews = allPageViews.reduce((acc, pv) => acc + pv.viewCount, 0);
 
       res.json({
         adminEmail: ADMIN_EMAIL,
@@ -1588,7 +1614,9 @@ async function startServer() {
           ebookSalesCount,
           totalReferralCommissionsInr,
           totalPayoutsRequestedInr,
+          totalPageViews,
         },
+        pageViews: allPageViews,
         students: registeredStudents,
         trainers: allTrainers,
         payments: allPayments,

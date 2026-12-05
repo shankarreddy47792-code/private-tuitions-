@@ -181,6 +181,13 @@ export const emailLogs = pgTable('email_logs', {
   createdAt: timestamp('created_at').defaultNow(),
 });
 
+export const pageViews = pgTable('page_views', {
+  id: serial('id').primaryKey(),
+  pageKey: text('page_key').notNull().unique(),
+  viewCount: integer('view_count').notNull().default(0),
+  lastViewedAt: timestamp('last_viewed_at').defaultNow(),
+});
+
 export const usersRelations = relations(users, ({ one, many }) => ({
   trainerProfile: one(trainers, {
     fields: [users.id],
